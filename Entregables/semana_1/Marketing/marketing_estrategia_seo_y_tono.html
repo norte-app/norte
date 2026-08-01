@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORTE — Estrategia SEO y Manual de Tono</title>
+<style>
+  :root {
+    --bg: #F3EFE7;
+    --ink: #1C1B19;
+    --mostaza: #C77D2E;
+    --verde: #33402F;
+    --borde: #D8D2C4;
+    --blanco: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 850px;
+    margin: 0 auto;
+    background: var(--blanco);
+    padding: 40px;
+    border: 1px solid var(--borde);
+    border-top: 5px solid var(--verde);
+  }
+  h1, h2, h3 {
+    font-family: Arial Black, "Arial Bold", Helvetica, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  h1 { font-size: 26px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-top: 0; }
+  h2 { font-size: 18px; color: var(--mostaza); margin-top: 30px; }
+  .badge {
+    display: inline-block;
+    background: var(--verde);
+    color: #fff;
+    padding: 4px 10px;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  code {
+    background: #eee;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: #a33;
+  }
+  .email-card {
+    background: var(--bg);
+    border: 1px dashed var(--borde);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--ink);
+  }
+  .email-subject {
+    font-weight: bold;
+    color: var(--verde);
+    margin-bottom: 10px;
+  }
+  footer {
+    margin-top: 30px;
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    border-top: 1px solid var(--borde);
+    padding-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <span class="badge">Entregable de Marketing Digital · Semana 1</span>
+  <h1>NORTE — Estrategia SEO y Manual de Tono</h1>
+
+  <h2>1. Arquitectura de URLs para SEO</h2>
+  <p>Para resolver la falta de indexación del sitio legacy (que renderiza en una sola URL vía JS), la nueva arquitectura Headless (Next.js / Astro) implementará URLs estáticas indexables:</p>
+  <ul>
+    <li><strong>Home:</strong> <code>https://norte.uy/</code></li>
+    <li><strong>Categorías:</strong> <code>https://norte.uy/categorias/[slug-categoria]</code> (ej. <code>/categorias/remeras</code>)</li>
+    <li><strong>Producto (PDP):</strong> <code>https://norte.uy/productos/[slug-producto]</code> (ej. <code>/productos/remera-oversize-cardal</code>)</li>
+  </ul>
+
+  <h3>Patrón de Metadatos Base</h3>
+  <ul>
+    <li><strong>Title Tag:</strong> <code>[Nombre del Producto] - NORTE | Diseño con Actitud</code></li>
+    <li><strong>Meta Description:</strong> <code>Compra online [Nombre del Producto] en NORTE. Ropa y accesorios de diseño local. Envíos a todo el país.</code></li>
+    <li><strong>Open Graph (Redes/WhatsApp):</strong> Inyección dinámica de <code>og:image</code>, <code>og:title</code> y <code>og:description</code> para previsualización con foto y precio al compartir links.</li>
+  </ul>
+
+  <h2>2. Voz de la Marca y Copys Transaccionales</h2>
+  <p><strong>Identidad:</strong> "Diseño con actitud". Tono cercano, urbano, directo, sin tecnicismos ni formalismos excesivos. Trato de "tú".</p>
+
+  <div class="email-card">
+    <div class="email-subject">📧 Email 1: Confirmación de Compra</div>
+    <p><strong>Asunto:</strong> ¡Tu pedido de NORTE ya está en marcha! ⚡</p>
+    <p>¡Hola [Nombre]! Gracias por elegir diseño local.<br>
+    Recibimos tu pedido #[Número] y ya estamos preparando todo. Te avisaremos en cuanto salga a la calle con el código de seguimiento.<br><br>
+    ¿Ansioso/a? Nosotros también. Si tienes alguna duda mientras tanto, simplemente responde a este correo o escríbenos al WhatsApp.</p>
+  </div>
+
+  <div class="email-card">
+    <div class="email-subject">📧 Email 2: Recuperación de Carrito Abandonado</div>
+    <p><strong>Asunto:</strong> Dejaste algo buenísimo esperando... 👀</p>
+    <p>¡Hola [Nombre]! Notamos que dejaste tu carrito a medio camino.<br>
+    Sabemos que nuestras prendas vuelan rápido, así que te guardamos tu selección por 24 horas más.<br><br>
+    <strong>[ Botón: Terminar mi compra ]</strong><br><br>
+    Si tuviste algún problema con el pago o tienes dudas con el talle, escríbenos y lo resolvemos en el momento.</p>
+  </div>
+
+  <footer>NORTE — Documentación Interna de Marketing</footer>
+</div>
+
+</body>
+</html>
