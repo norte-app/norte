@@ -1,0 +1,46 @@
+name: Branching & CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - main
+
+jobs:
+  # 1. Validar que los PRs hacia 'main' vengan únicamente de 'staging'
+  validate-branch:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source branch for main
+        run: |
+          if [ "${{ github.head_ref }}" != "staging" ]; then
+            echo "ERROR: Solo se permiten Pull Requests a 'main' desde la rama 'staging'."
+            echo "Rama origen actual: ${{ github.head_ref }}"
+            exit 1
+          fi
+
+  # 2. Pipeline de CI (Tests, Linter, Build, etc.)
+  ci-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js (ajusta a tu entorno)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar Linter / Formato
+        run: npm run lint --if-present
+
+      - name: Ejecutar Pruebas (CI Passed)
+        run: npm test
+
+      - name: Validar Build
+        run: npm run build --if-present
