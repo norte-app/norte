@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: Branching & CI Pipeline
 
 on:
   push:
@@ -6,8 +6,8 @@ on:
       - '**'
   pull_request:
     branches:
-      - main
       - staging
+      - main
 
 jobs:
   enforce-rules:
@@ -26,20 +26,33 @@ jobs:
           echo "ERROR: Un PR hacia main SOLO puede provenir de staging."
           echo "Flujo esperado: branch fix -> PR staging -> CI PASSED -> merged -> PR main -> CI PASSED -> merged"
           exit 1
-          
+
       - name: Flujo correcto
         run: echo "El flujo de ramas es válido."
 
-  # test-stack:
+  # ci-checks:
   #   runs-on: ubuntu-latest
   #   steps:
-  #     - name: Checkout del repositorio
-  #       uses: actions/checkout@v3
+  #     - name: Checkout del código
+  #       uses: actions/checkout@v4
   #
-  #     - name: Ejecutar tests del stack
-  #       run: |
-  #         echo "Corriendo tests del stack..."
-  #         # Comandos de test (ej. npm test, pytest, etc.)
+  #     - name: Configurar Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 20
+  #         cache: 'npm'
+  #
+  #     - name: Instalar dependencias
+  #       run: npm ci
+  #
+  #     - name: Ejecutar Linter / Formato
+  #       run: npm run lint --if-present
+  #
+  #     - name: Ejecutar Pruebas (CI Passed)
+  #       run: npm test
+  #
+  #     - name: Validar Build
+  #       run: npm run build --if-present
   #
   # NOTA: Los tests del stack se encuentran comentados para que no se ejecuten 
   # actualmente. Aún no se ha definido el stack en el que se desarrollará el 
