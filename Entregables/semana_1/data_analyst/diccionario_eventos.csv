@@ -1,0 +1,8 @@
+"Evento","Descripción","Disparador","Propiedades","Tipo de Valor"
+"view_item_list","Carga inicial del catálogo o cuando el usuario hace clic en un filtro de categoría.","Carga del grid","item_list_name; items","string; array"
+"view_item","Carga de la Página de Detalle de Producto (PDP).","Clic en producto","item_id; item_name; price; item_category","string; string; number; string"
+"add_to_cart","Clic en el botón 'Agregar al carrito'.","Clic botón agregar","item_id; item_name; price; quantity","string; string; number; integer"
+"remove_from_cart","Clic en el botón 'Quitar' dentro del drawer o cuando cantidad llega a 0.","Clic botón quitar","item_id; item_name; quantity","string; string; integer"
+"view_cart","Apertura del drawer lateral del carrito.","Apertura drawer","value; items","number; array"
+"begin_checkout","Inicio del flujo de pago.","Clic botón checkout","value; items","number; array"
+"purchase","Compra completada exitosamente (Nuevo Sitio).","Carga de página Thank You","transaction_id; value; currency; items","string; number; string; array"
