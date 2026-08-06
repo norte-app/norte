@@ -1,0 +1,46 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - main
+      - staging
+
+jobs:
+  enforce-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar que no se haga push directo a main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "ERROR: Nunca se puede hacer push directamente a main."
+          echo "Se debe crear un PR proveniente de staging."
+          exit 1
+
+      - name: Validar que los PR a main provengan de staging
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref != 'staging'
+        run: |
+          echo "ERROR: Un PR hacia main SOLO puede provenir de staging."
+          echo "Flujo esperado: branch fix -> PR staging -> CI PASSED -> merged -> PR main -> CI PASSED -> merged"
+          exit 1
+          
+      - name: Flujo correcto
+        run: echo "El flujo de ramas es válido."
+
+  # test-stack:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout del repositorio
+  #       uses: actions/checkout@v3
+  #
+  #     - name: Ejecutar tests del stack
+  #       run: |
+  #         echo "Corriendo tests del stack..."
+  #         # Comandos de test (ej. npm test, pytest, etc.)
+  #
+  # NOTA: Los tests del stack se encuentran comentados para que no se ejecuten 
+  # actualmente. Aún no se ha definido el stack en el que se desarrollará el 
+  # sitio nuevo por lo que aún no es necesario correr tests de stack.
