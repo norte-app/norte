@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría SEO - NORTE</title>
+    <style>
+        :root {
+            --bg: #F3EFE7;
+            --ink: #1C1B19;
+            --mostaza: #C77D2E;
+            --verde: #33402F;
+            --blanco: #FFFFFF;
+            --borde: #D8D2C4;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 {
+            border-bottom: 3px solid var(--mostaza);
+            display: inline-block;
+            text-transform: uppercase;
+            font-family: "Arial Black", sans-serif;
+            padding-bottom: 5px;
+        }
+        h2 { color: var(--verde); text-transform: uppercase; margin-top: 40px; }
+        .card {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            padding: 24px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-weight: bold;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .status-critical { background: #ffebee; color: #d32f2f; }
+        .status-warning { background: #fff3e0; color: #f57c00; }
+        .code-snippet {
+            background: #2b2b2b; color: #f8f8f2;
+            padding: 15px; border-radius: 4px;
+            font-family: monospace; overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid var(--borde); padding: 12px; text-align: left; }
+        th { background: var(--bg); color: var(--verde); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Auditoría SEO y Técnica del Sitio Legacy</h1>
+        <p>Análisis del sitio de NORTE para definir los requerimientos técnicos y de contenido del relanzamiento.</p>
+
+        <h2>Hallazgos Críticos</h2>
+
+        <div class="card">
+            <h3>1. Ausencia de URLs por Producto <span class="status-badge status-critical">Crítico</span></h3>
+            <p><strong>Problema:</strong> El catálogo se renderiza dinámicamente en una única página (<code>index.html</code>). No existen URLs específicas para las prendas (ej. <code>/producto/remera-cardal</code>).</p>
+            <p><strong>Impacto:</strong> Google no puede indexar productos individuales, perdiendo todo el tráfico orgánico "long-tail". Tampoco se puede compartir el enlace directo a una prenda por WhatsApp o Instagram.</p>
+            <p><strong>Recomendación Agnostica:</strong> La nueva arquitectura debe implementar enrutamiento dinámico y generar URLs únicas y amigables por cada producto y categoría.</p>
+        </div>
+
+        <div class="card">
+            <h3>2. Renderizado Client-Side vs Indexación <span class="status-badge status-critical">Crítico</span></h3>
+            <p><strong>Problema:</strong> Los productos se inyectan en el DOM mediante JavaScript (`renderGrid`). Los rastreadores web básicos verán un contenedor <code>&lt;div id="grid"&gt;&lt;/div&gt;</code> completamente vacío.</p>
+            <p><strong>Recomendación Agnostica:</strong> El nuevo stack tecnológico a seleccionar debe permitir Server-Side Rendering (SSR) o Static Site Generation (SSG). El HTML entregado al navegador ya debe contener el código de los productos.</p>
+        </div>
+
+        <div class="card">
+            <h3>3. Metadatos y Open Graph Inexistentes <span class="status-badge status-warning">Importante</span></h3>
+            <p><strong>Problema:</strong> El documento solo tiene una etiqueta <code>&lt;title&gt;</code>. Carece de <code>meta description</code> y metaetiquetas Open Graph (OG).</p>
+            <p><strong>Recomendación Agnostica:</strong> Implementar inyección dinámica de metaetiquetas por página. Ejemplo de lo que debe generarse para una PDP:</p>
+            <div class="code-snippet">
+&lt;title&gt;Remera Oversize Cardal - NORTE&lt;/title&gt;
+&lt;meta name="description" content="Remera de diseño local con actitud. Fit oversize. Envíos a todo el país."&gt;
+&lt;meta property="og:title" content="Remera Oversize Cardal - NORTE"&gt;
+&lt;meta property="og:image" content="https://norte.uy/assets/remera-cardal.jpg"&gt;
+            </div>
+        </div>
+
+        <h2>Estructura de Encabezados (Recomendada)</h2>
+        <div class="card">
+            <p>El sitio nuevo debe respetar una jerarquía lógica de HTML5:</p>
+            <table>
+                <tr>
+                    <th>Página</th>
+                    <th>Etiqueta H1 Única</th>
+                    <th>Etiquetas H2</th>
+                </tr>
+                <tr>
+                    <td>Home</td>
+                    <td>NORTE - Diseño Local con Actitud</td>
+                    <td>Colección Actual, Categorías Destacadas</td>
+                </tr>
+                <tr>
+                    <td>PDP (Detalle)</td>
+                    <td>[Nombre Exacto del Producto]</td>
+                    <td>Descripción, Productos Similares</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
