@@ -1,46 +1,59 @@
 name: Branching & CI Pipeline
 
 on:
+  push:
+    branches:
+      - '**'
   pull_request:
     branches:
       - staging
       - main
 
 jobs:
-  # 1. Validar que los PRs hacia 'main' vengan únicamente de 'staging'
-  validate-branch:
-    if: github.base_ref == 'main'
+  enforce-rules:
     runs-on: ubuntu-latest
     steps:
-      - name: Check source branch for main
+      - name: Validar que no se haga push directo a main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if [ "${{ github.head_ref }}" != "staging" ]; then
-            echo "ERROR: Solo se permiten Pull Requests a 'main' desde la rama 'staging'."
-            echo "Rama origen actual: ${{ github.head_ref }}"
-            exit 1
-          fi
+          echo "ERROR: Nunca se puede hacer push directamente a main."
+          echo "Se debe crear un PR proveniente de staging."
+          exit 1
 
-  # 2. Pipeline de CI (Tests, Linter, Build, etc.)
-  ci-checks:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout del código
-        uses: actions/checkout@v4
+      - name: Validar que los PR a main provengan de staging
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref != 'staging'
+        run: |
+          echo "ERROR: Un PR hacia main SOLO puede provenir de staging."
+          echo "Flujo esperado: branch fix -> PR staging -> CI PASSED -> merged -> PR main -> CI PASSED -> merged"
+          exit 1
 
-      - name: Configurar Node.js (ajusta a tu entorno)
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
+      - name: Flujo correcto
+        run: echo "El flujo de ramas es válido."
 
-      - name: Instalar dependencias
-        run: npm ci
-
-      - name: Ejecutar Linter / Formato
-        run: npm run lint --if-present
-
-      - name: Ejecutar Pruebas (CI Passed)
-        run: npm test
-
-      - name: Validar Build
-        run: npm run build --if-present
+  # ci-checks:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout del código
+  #       uses: actions/checkout@v4
+  #
+  #     - name: Configurar Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 20
+  #         cache: 'npm'
+  #
+  #     - name: Instalar dependencias
+  #       run: npm ci
+  #
+  #     - name: Ejecutar Linter / Formato
+  #       run: npm run lint --if-present
+  #
+  #     - name: Ejecutar Pruebas (CI Passed)
+  #       run: npm test
+  #
+  #     - name: Validar Build
+  #       run: npm run build --if-present
+  #
+  # NOTA: Los tests del stack se encuentran comentados para que no se ejecuten 
+  # actualmente. Aún no se ha definido el stack en el que se desarrollará el 
+  # sitio nuevo por lo que aún no es necesario correr tests de stack.

@@ -1,7 +1,0 @@
-"Evento","Descripción","Disparador","Propiedades","Tipo de Valor"
-"view_item_list","Visualización del catálogo o aplicación de filtro","Carga de la página o click en botón de filtro","item_list_name; items (array de item_id)","string; array"
-"view_item","Visualización del detalle de producto","Click en una tarjeta de producto","item_id; item_name; price; item_category","string; string; number; string"
-"add_to_cart","Agregado de un producto al carrito","Click en el botón 'Agregar al carrito'","item_id; item_name; price; quantity","string; string; number; integer"
-"remove_from_cart","Eliminación o reducción a cero de un producto","Click en 'Quitar' o botón '-' hasta llegar a 0","item_id; item_name; quantity","string; string; integer"
-"view_cart","Apertura del carrito lateral (drawer)","Click en el botón 'Carrito' del header","value (subtotal); items (array de objetos producto)","number; array"
-"begin_checkout","Intención de iniciar el pago por WhatsApp","Click en el botón 'Finalizar por WhatsApp'","value (subtotal); items (array de objetos producto)","number; array"
