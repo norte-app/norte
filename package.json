@@ -4,11 +4,17 @@
   "private": true,
   "packageManager": "pnpm@10.29.2",
   "scripts": {
-    "build": "turbo build",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "dev": "turbo dev",
+    "build": "turbo build",
     "lint": "turbo lint",
     "test": "turbo test",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "db:up": "docker compose -f infra/docker/development/compose.yml up -d",
+    "db:down": "docker compose -f infra/docker/development/compose.yml down",
+    "db:migrate": "uv --directory apps/api run python manage.py migrate"
   },
   "devDependencies": {
     "turbo": "2.10.9"
