@@ -1,61 +1,588 @@
-# NORTE — Relanzamiento E-Commerce
+# NORTE
 
-Bienvenido al repositorio oficial del proyecto **NORTE**. NORTE es una marca de moda y accesorios de diseño local con una comunidad consolidada y ventas reales. Este proyecto corresponde a la fase de relanzamiento de la plataforma de e-commerce de cara a la campaña de fin de año (Navidad / Reyes).
+> Plataforma e-commerce para la nueva etapa digital de NORTE.
 
----
+NORTE es una plataforma de comercio electrónico orientada a una marca de moda y accesorios de diseño local.
 
-## 🎨 Identidad de Marca
-
-Toda la comunicación y el desarrollo del proyecto respetan los lineamientos visuales y de tono de la marca:
-
-- **Concepto:** *Diseño con actitud* (para quien no se viste igual que todos).
-- **Voz y Tono:** Directo, cálido, urbano, sin tecnicismos, trato cercano de "tú".
-- **Paleta de Colores Oficial:**
-  - **Negro cálido (Texto y base):** `#1C1B19`
-  - **Off-white (Fondo principal):** `#F3EFE7`
-  - **Mostaza (Acento principal):** `#C77D2E`
-  - **Verde bosque (Acento secundario):** `#33402F`
-  - **Gris piedra (Bordes / neutros):** `#D8D2C4`
+El proyecto busca construir una experiencia de compra moderna, rápida y escalable, manteniendo la identidad de marca de NORTE y proporcionando una base tecnológica preparada para evolucionar junto con el negocio.
 
 ---
 
-## 📁 Estructura del Repositorio y Entregables
+## ✨ Estado del proyecto
 
-La documentación producida para el proyecto se encuentra organizada por semanas y por cada rol especialista dentro del equipo:
+NORTE se encuentra actualmente en fase de construcción.
+
+La primera etapa está enfocada en establecer una base técnica sólida:
+
+- Monorepo con pnpm Workspaces.
+- Orquestación con Turborepo.
+- Frontend con Next.js.
+- Backend con Django + Django REST Framework.
+- PostgreSQL como base de datos principal.
+- Docker para infraestructura local.
+- uv para gestión del entorno Python.
+- Automatización del onboarding de desarrolladores.
+- Diagnóstico automático del entorno.
+- Documentación técnica y de desarrollo.
+
+---
+
+## 🏗️ Arquitectura
+
+La aplicación utiliza una arquitectura desacoplada entre frontend y backend.
+
+```text
+                         ┌─────────────────────┐
+                         │       Usuario       │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │      Next.js        │
+                         │    apps/web         │
+                         └──────────┬──────────┘
+                                    │
+                              HTTP / REST
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │ Django + DRF        │
+                         │     apps/api        │
+                         └──────────┬──────────┘
+                                    │
+                                    ▼
+                         ┌─────────────────────┐
+                         │    PostgreSQL 16    │
+                         │       Docker        │
+                         └─────────────────────┘
+```
+
+### Componentes
+
+| Componente             | Tecnología              |
+| ---------------------- | ----------------------- |
+| Frontend               | Next.js                 |
+| Backend                | Django                  |
+| API                    | Django REST Framework   |
+| Database               | PostgreSQL 16           |
+| JavaScript runtime     | Node.js                 |
+| Package manager        | pnpm                    |
+| Monorepo               | pnpm Workspaces         |
+| Task orchestration     | Turborepo               |
+| Python package manager | uv                      |
+| Infrastructure         | Docker / Docker Compose |
+| Version control        | Git / GitHub            |
+
+---
+
+## 📁 Estructura del repositorio
 
 ```text
 norte/
-├── index.html                           # Réplica y punto de partida del sitio legacy
-└── Entregables/
-    └── semana_1/
-        ├── Data/
-        │   ├── diccionario_eventos_norte.csv # Esquema técnico de eventos (GA4 / PostHog)
-        │   └── dashboard_embudo_norte.html   # Definición de embudo y fórmula de abandono
-        ├── IT_Support/
-        │   └── soporte_faq_y_politicas.html  # Base de conocimiento FAQ, SLA (24hs) y escalamiento
-        └── Marketing/
-            └── marketing_estrategia_seo_y_tono.html # Estructura SEO, URLs y copys transaccionales
+│
+├── apps/
+│   ├── web/                    # Frontend Next.js
+│   └── api/                    # Backend Django
+│       ├── config/
+│       ├── manage.py
+│       ├── pyproject.toml
+│       └── uv.lock
+│
+├── packages/                   # Paquetes compartidos
+│
+├── infra/
+│   └── docker/
+│       └── development/
+│           ├── compose.yml
+│           ├── .env
+│           └── .env.example
+│
+├── scripts/
+│   ├── setup.mjs               # Configuración automática
+│   └── doctor.mjs              # Diagnóstico del entorno
+│
+├── docs/
+│   ├── 01-overview/
+│   ├── 02-architecture/
+│   ├── 03-development/
+│   └── 08-devops/
+│
+├── package.json
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── turbo.json
+└── README.md
 ```
 
 ---
 
-## 📄 Resumen de Entregables (Semana 1)
+## 🚀 Inicio rápido
 
-### 1. Analista de Datos (`Data/`)
-- **Diccionario de Eventos (`diccionario_eventos_norte.csv`):** Define el esquema técnico de rastreo (`view_item_list`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`) especificando disparadores, parámetros y tipos de valor bajo norma RFC 4180.
-- **Embudo y Abandono (`dashboard_embudo_norte.html`):** Especifica los 4 pasos del funnel de conversión y establece la fórmula estandarizada para medir la tasa de abandono de carrito.
+### Requisitos
 
-### 2. Soporte IT (`IT_Support/`)
-- **Políticas y FAQ (`soporte_faq_y_politicas.html`):** Define la política de respuesta en 24 horas hábiles (SLA), el mensaje automatizado fuera de horario, la matriz de escalamiento (Nivel 1 vs Nivel 2) y la base inicial de preguntas frecuentes (Envíos, Métodos de Pago, Cambios y Garantías).
+Instalar previamente:
 
-### 3. Marketing Digital (`Marketing/`)
-- **SEO y Tono de Marca (`marketing_estrategia_seo_y_tono.html`):** Diseña la estructura de URLs estáticas (`/productos/[slug]`, `/categorias/[slug]`) para solucionar la falta de indexación del sitio legacy, especifica metadatos/OpenGraph y proporciona plantillas con la voz de marca para emails transaccionales y recuperación de carrito.
+- Node.js 22+
+- pnpm 10+
+- Python 3.12
+- uv
+- Docker
+- Docker Compose
+- Git
+
+### 1. Clonar el repositorio
+
+```bash
+git clone <repository-url>
+cd norte
+```
+
+### 2. Configurar el entorno
+
+```bash
+pnpm run setup
+```
+
+El proceso configura:
+
+- Variables de entorno.
+- Dependencias JavaScript.
+- Entorno Python.
+- Dependencias Python.
+- PostgreSQL.
+- Migraciones Django.
+- Validaciones del backend.
+- Diagnóstico final.
+
+### 3. Verificar el entorno
+
+```bash
+pnpm run doctor
+```
+
+El resultado esperado es:
+
+```text
+✓ NORTE está listo para trabajar
+```
+
+### 4. Iniciar el proyecto
+
+```bash
+pnpm dev
+```
+
+Servicios locales:
+
+| Servicio   | URL                   |
+| ---------- | --------------------- |
+| Frontend   | http://localhost:3000 |
+| Backend    | http://localhost:8000 |
+| PostgreSQL | localhost:5434        |
 
 ---
 
-## 🚀 Arquitectura Tecnológica Objetivo
+## 🛠️ Comandos principales
 
-- **Frontend:** Headless (Next.js / Astro) para SSR/SSG y SEO perfecto.
-- **Analytics:** PostHog / Google Analytics 4 (Eventos agnósticos).
-- **Soporte:** Crisp / Tawk.to (Atención unificada omnicanal).
-- **Gestión:** GitHub Projects (Kanban por roles).
+### Desarrollo
+
+```bash
+pnpm dev
+```
+
+### Build
+
+```bash
+pnpm turbo build
+```
+
+### Lint
+
+```bash
+pnpm turbo lint
+```
+
+### Typecheck
+
+```bash
+pnpm turbo typecheck
+```
+
+### Tests
+
+```bash
+pnpm turbo test
+```
+
+### Diagnóstico
+
+```bash
+pnpm run doctor
+```
+
+### Instalación de dependencias
+
+```bash
+pnpm install
+```
+
+---
+
+## 🐍 Backend
+
+El backend está construido utilizando Django y Django REST Framework.
+
+Para ejecutar comandos Django:
+
+```bash
+uv --directory apps/api run python manage.py <command>
+```
+
+Ejemplo:
+
+```bash
+uv --directory apps/api run python manage.py check
+```
+
+### Migraciones
+
+Crear migraciones:
+
+```bash
+uv --directory apps/api run python manage.py makemigrations
+```
+
+Aplicar migraciones:
+
+```bash
+uv --directory apps/api run python manage.py migrate
+```
+
+Consultar migraciones:
+
+```bash
+uv --directory apps/api run python manage.py showmigrations
+```
+
+---
+
+## 🐘 PostgreSQL
+
+El entorno de desarrollo utiliza PostgreSQL 16 mediante Docker.
+
+Contenedor:
+
+```text
+norte-postgres-dev
+```
+
+Configuración local:
+
+```text
+Database: norte
+User: norte
+Host: localhost
+Port: 5434
+```
+
+La persistencia se mantiene mediante el volumen:
+
+```text
+norte-postgres-data
+```
+
+Para detener los servicios:
+
+```bash
+docker compose -f infra/docker/development/compose.yml down
+```
+
+Para iniciar PostgreSQL:
+
+```bash
+docker compose -f infra/docker/development/compose.yml up -d
+```
+
+> No utilizar `down -v` salvo que se quiera eliminar deliberadamente la base de datos local.
+
+---
+
+## 🌐 Frontend
+
+El frontend utiliza Next.js y se encuentra en:
+
+```text
+apps/web
+```
+
+Para ejecutar únicamente el frontend:
+
+```bash
+pnpm --filter web dev
+```
+
+El frontend estará disponible en:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 🔐 Variables de entorno
+
+Las variables sensibles se mantienen fuera del repositorio.
+
+Plantillas:
+
+```text
+apps/api/.env.example
+infra/docker/development/.env.example
+```
+
+Configuraciones locales:
+
+```text
+apps/api/.env
+infra/docker/development/.env
+```
+
+Los archivos `.env` reales están excluidos mediante `.gitignore`.
+
+Nunca subir credenciales, secretos o claves privadas al repositorio.
+
+---
+
+## 🧪 Calidad del código
+
+Antes de crear un Pull Request se recomienda ejecutar:
+
+```bash
+pnpm run doctor
+pnpm turbo lint
+pnpm turbo typecheck
+pnpm turbo build
+pnpm turbo test
+```
+
+El objetivo es mantener el repositorio en un estado reproducible y verificable.
+
+---
+
+## 🌳 Flujo de Git
+
+Las ramas principales son:
+
+```text
+main
+  │
+  └── develop
+        │
+        ├── feature/*
+        ├── fix/*
+        ├── refactor/*
+        └── chore/*
+```
+
+### Desarrollo de una funcionalidad
+
+```bash
+git switch develop
+git pull
+
+git switch -c feature/nombre-funcionalidad
+```
+
+Después de desarrollar:
+
+```bash
+git add .
+git commit -m "feat: descripcion"
+git push -u origin feature/nombre-funcionalidad
+```
+
+Los cambios deben integrarse mediante Pull Request.
+
+---
+
+## 📚 Documentación
+
+La documentación técnica se encuentra en:
+
+```text
+docs/
+```
+
+### Overview
+
+```text
+docs/01-overview/
+```
+
+Contiene:
+
+- Objetivos.
+- Alcance.
+- Descripción del proyecto.
+- Glosario.
+
+### Arquitectura
+
+```text
+docs/02-architecture/
+```
+
+Contiene:
+
+- Arquitectura.
+- Contexto del sistema.
+- Flujo de datos.
+
+### Desarrollo
+
+```text
+docs/03-development/
+```
+
+Contiene:
+
+- Estándares de código.
+- Desarrollo local.
+- Estrategia de testing.
+- Reglas del equipo.
+- Pull Requests.
+- Flujo de Git.
+
+### DevOps
+
+```text
+docs/08-devops/
+```
+
+Contiene:
+
+- Docker.
+- Infraestructura.
+- CI/CD.
+- Deployment.
+- Monitoring.
+- Logging.
+- Backup y recuperación.
+- Gestión de secretos.
+- Respuesta ante incidentes.
+
+---
+
+## 🎨 Identidad de marca
+
+NORTE mantiene una identidad visual y comunicacional consistente.
+
+### Concepto
+
+> Diseño con actitud.
+
+NORTE está dirigido a personas que buscan una propuesta diferente y no quieren vestirse igual que todos.
+
+### Voz y tono
+
+La comunicación debe ser:
+
+- Directa.
+- Cálida.
+- Urbana.
+- Cercana.
+- Natural.
+- Sin tecnicismos innecesarios.
+
+La comunicación con clientes utiliza un trato cercano de **"tú"**.
+
+### Paleta
+
+| Color        | Uso               | Valor     |
+| ------------ | ----------------- | --------- |
+| Negro cálido | Texto / base      | `#1C1B19` |
+| Off-white    | Fondo principal   | `#F3EFE7` |
+| Mostaza      | Acento principal  | `#C77D2E` |
+| Verde bosque | Acento secundario | `#33402F` |
+| Gris piedra  | Bordes / neutros  | `#D8D2C4` |
+
+---
+
+## 🎯 Objetivos técnicos
+
+La plataforma está siendo construida con los siguientes principios:
+
+- Código mantenible.
+- Separación clara de responsabilidades.
+- Seguridad desde el diseño.
+- SEO y rendimiento.
+- Experiencia mobile-first.
+- APIs desacopladas.
+- Automatización del desarrollo.
+- Observabilidad.
+- Escalabilidad progresiva.
+- Documentación como parte del producto.
+
+Se prioriza el pragmatismo: la arquitectura debe resolver las necesidades actuales sin introducir complejidad innecesaria.
+
+---
+
+## 📈 Evolución del proyecto
+
+El desarrollo se plantea de forma incremental:
+
+```text
+Fundación técnica
+       ↓
+Catálogo
+       ↓
+Productos
+       ↓
+Carrito
+       ↓
+Checkout
+       ↓
+Pagos
+       ↓
+Pedidos
+       ↓
+Clientes
+       ↓
+Administración
+       ↓
+Analytics
+       ↓
+Optimización y escalabilidad
+```
+
+Cada etapa debe mantener el sistema funcional y desplegable.
+
+---
+
+## 🤝 Contribución
+
+Antes de comenzar una nueva tarea:
+
+1. Actualizar `develop`.
+2. Crear una rama de trabajo.
+3. Implementar la funcionalidad.
+4. Ejecutar las validaciones.
+5. Crear un Pull Request.
+6. Resolver las revisiones.
+7. Integrar únicamente después de la aprobación correspondiente.
+
+Consultar:
+
+```text
+docs/03-development/
+```
+
+para las reglas específicas del equipo.
+
+---
+
+## 📄 Licencia
+
+Proyecto privado de NORTE.
+
+Todos los derechos reservados.
