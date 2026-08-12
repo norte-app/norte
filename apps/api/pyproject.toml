@@ -1,0 +1,18 @@
+[project]
+name = "norte-api"
+version = "0.1.0"
+description = "NORTE e-commerce API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "django==6.1",
+    "django-environ>=0.14.0",
+    "djangorestframework==3.18.0",
+    "psycopg[binary]>=3.3.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.9",
+    "ruff>=0.9"
+]
