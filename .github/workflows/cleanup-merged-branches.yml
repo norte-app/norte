@@ -1,0 +1,73 @@
+name: Cleanup merged branches
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete-merged-to-staging:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete branches already merged into staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          JUST_MERGED: ${{ github.event.pull_request.head.ref }}
+          JUST_MERGED_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -eu
+
+          is_protected() {
+            case "$1" in
+              ""|staging|main) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          delete_branch() {
+            branch="$1"
+
+            if is_protected "${branch}"; then
+              echo "Skip protected or empty branch: ${branch:-<empty>}"
+              return 0
+            fi
+
+            if gh api "repos/${REPO}/git/ref/heads/${branch}" >/dev/null 2>&1; then
+              gh api --method DELETE "repos/${REPO}/git/ref/heads/${branch}"
+              echo "Deleted ${branch}"
+            else
+              echo "Already gone: ${branch}"
+            fi
+          }
+
+          if [ "${JUST_MERGED_REPO:-}" = "${REPO}" ]; then
+            delete_branch "${JUST_MERGED:-}"
+          fi
+
+          gh pr list \
+            --repo "${REPO}" \
+            --base staging \
+            --state merged \
+            --limit 200 \
+            --json headRefName,headRepository \
+            | jq -r --arg repo "${REPO}" '
+                .[]
+                | select(
+                    .headRepository == null
+                    or .headRepository.nameWithOwner == null
+                    or .headRepository.nameWithOwner == $repo
+                  )
+                | .headRefName
+              ' \
+            | sort -u \
+            | while IFS= read -r branch; do
+                delete_branch "${branch}"
+              done
