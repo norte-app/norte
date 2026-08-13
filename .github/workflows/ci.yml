@@ -65,8 +65,19 @@ jobs:
       - name: Typecheck
         run: pnpm --filter web typecheck
 
+      - name: Unit and integration tests
+        run: pnpm --filter web test
+
       - name: Build
         run: pnpm --filter web build
+
+      - name: Install Playwright browser
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm --filter web test:e2e
+        env:
+          CI: true
 
   backend:
     name: Backend
