@@ -981,22 +981,23 @@ Los archivos con secretos reales deberán permanecer fuera del repositorio.
 
 El proyecto deberá utilizar herramientas automáticas para reducir discusiones de estilo.
 
-Frontend:
+Frontend (`apps/web`):
 
 ```text
-Prettier
-ESLint
-TypeScript
+Biome          formato, lint TS/React/a11y/security, imports, JSON
+ESLint mínimo  JSDoc + promise/param-names + reglas que Biome no cubre
+Prettier       solo ordenamiento de clases Tailwind
+TypeScript     typecheck
 ```
 
-Backend:
+Backend (`apps/api`):
 
 ```text
-Ruff / Black
-Type checking cuando corresponda
+Ruff           lint + format
+Django check
 ```
 
-Las herramientas definitivas se configurarán de forma centralizada en el monorepo.
+La configuración vive en la raíz del monorepo. El pre-commit global dispara la herramienta que corresponde a cada archivo.
 
 ---
 
@@ -1017,10 +1018,11 @@ Cuando exista una configuración común para varias aplicaciones, deberá evalua
 Ejemplo:
 
 ```text
-packages/
-├── eslint-config/
-├── typescript-config/
-└── ...
+biome.json
+eslint.config.mjs
+prettier.config.mjs
+lint-staged.config.mjs
+apps/api/pyproject.toml   # Ruff
 ```
 
 No obstante, cada aplicación podrá tener configuración específica cuando exista una razón técnica.

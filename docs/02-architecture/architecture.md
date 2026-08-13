@@ -47,7 +47,9 @@ NORTE será una plataforma de comercio electrónico basada en una arquitectura w
 
 La aplicación frontend se desplegará en Vercel.
 
-El backend y los servicios de infraestructura asociados se desplegarán inicialmente en Railway.
+El backend se desplegará inicialmente en Railway.
+
+PostgreSQL será Neon, no el addon de Railway.
 
 ---
 
@@ -340,7 +342,10 @@ Su objetivo es encapsular casos de uso y reglas de negocio complejas.
 
 # 10. Persistencia
 
-PostgreSQL será la base de datos principal.
+PostgreSQL 16 es la base de datos principal.
+
+- Development: Docker (`postgres:16-alpine`).
+- Staging y Production: Neon.
 
 El ORM utilizado será el ORM nativo de Django inicialmente.
 
@@ -766,7 +771,7 @@ Database
    ↓
 PostgreSQL
    ↓
-Railway
+Neon
 ```
 
 Cloudinary será utilizado para almacenamiento y gestión de imágenes.
@@ -785,24 +790,24 @@ Staging
 Production
 ```
 
-Flujo de promoción:
+Flujo de promoción (canónico en `docs/03-development/git-workflow.md`):
 
 ```text
-Feature
-   ↓
-Pull Request
-   ↓
-CI
-   ↓
-develop
-   ↓
-Staging
-   ↓
-Validation
-   ↓
-main
-   ↓
-Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 La configuración y credenciales deberán mantenerse separadas por ambiente.
@@ -814,21 +819,20 @@ La configuración y credenciales deberán mantenerse separadas por ambiente.
 El equipo trabajará con:
 
 ```text
+staging
 main
-develop
 feature/*
 fix/*
 ```
 
-Las ramas de trabajo deberán integrarse mediante Pull Requests.
+Las ramas de trabajo se integran en `staging` mediante Pull Request. La promoción a producción es un PR de `staging` hacia `main`.
 
-La rama `develop` representará el estado candidato para staging.
+No existe la rama `develop`.
 
-La rama `main` representará el estado destinado a producción.
-
-Las reglas específicas de Pull Requests, reviews, commits y protección de ramas serán definidas en:
+Las reglas específicas están en:
 
 ```text
+docs/03-development/git-workflow.md
 docs/03-development/team-rules.md
 ```
 
@@ -859,20 +863,11 @@ Merge
 Después del merge:
 
 ```text
-develop
-   ↓
-Deploy Staging
+staging  →  Deploy Staging
+main     →  Deploy Production
 ```
 
-y:
-
-```text
-main
-   ↓
-Deploy Production
-```
-
-La implementación concreta del pipeline será documentada posteriormente.
+La implementación del pipeline está en `docs/08-devops/ci-cd.md`.
 
 ---
 
@@ -977,6 +972,7 @@ No se introducirá Kubernetes, microservicios u otra infraestructura de alta com
 | Django modular por dominio        | Confirmado         |
 | Service Layer                     | Confirmado         |
 | PostgreSQL                        | Confirmado         |
+| Neon (staging + production)       | Confirmado         |
 | IDs internos + públicos           | Confirmado         |
 | Cloudinary                        | Confirmado         |
 | Guest Checkout                    | Confirmado         |
@@ -995,8 +991,8 @@ No se introducirá Kubernetes, microservicios u otra infraestructura de alta com
 | Development                       | Confirmado         |
 | Staging                           | Confirmado         |
 | Production                        | Confirmado         |
-| develop → staging                 | Confirmado         |
-| main → production                 | Confirmado         |
+| feature/fix → PR staging → CI     | Confirmado         |
+| staging → PR main → CI → prod     | Confirmado         |
 
 ---
 
@@ -1007,7 +1003,6 @@ Las siguientes decisiones deberán cerrarse antes de implementar las integracion
 - [ ] Pasarela de pagos.
 - [ ] Proveedor de envíos.
 - [ ] Proveedor de correo.
-- [ ] Configuración definitiva de PostgreSQL en Railway.
 - [ ] Estrategia definitiva de observabilidad.
 - [ ] Política de backups.
 - [ ] Política de retención de logs.
@@ -1031,6 +1026,7 @@ ADR-006 — Estrategia de inventario sin reserva temporal
 ADR-007 — Abstracción de proveedores de pago
 ADR-008 — Cloudinary para media
 ADR-009 — Vercel + Railway
+ADR-010 — Neon para PostgreSQL de staging y production
 ```
 
 Las decisiones con impacto significativo deberán registrarse antes o durante su implementación.
@@ -1079,7 +1075,7 @@ Las decisiones con impacto significativo deberán registrarse antes o durante su
                 ▼                ▼                ▼
          ┌─────────────┐  ┌────────────┐  ┌──────────────┐
          │ PostgreSQL  │  │ Cloudinary │  │   External   │
-         │   Railway   │  │   Images   │  │  Providers   │
+         │    Neon     │  │   Images   │  │  Providers   │
          └─────────────┘  └────────────┘  └──────┬───────┘
                                                   │
                                       ┌───────────┼───────────┐
@@ -1124,7 +1120,9 @@ Vercel
    └── Next.js
 
 Railway
-   ├── Django
+   └── Django
+
+Neon
    └── PostgreSQL
 
 Cloudinary

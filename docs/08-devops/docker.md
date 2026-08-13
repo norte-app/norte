@@ -27,7 +27,7 @@ Application code
 
 PostgreSQL se ejecutará mediante Docker únicamente en desarrollo local.
 
-En staging y production PostgreSQL será un servicio gestionado externo.
+En staging y production PostgreSQL será Neon.
 
 ---
 
@@ -1033,7 +1033,7 @@ y:
 ```text
 PostgreSQL
     ↓
-Managed Provider
+Neon
 ```
 
-Esta separación permite mantener responsabilidades claras y facilita evolucionar la infraestructura sin acoplarla innecesariamente a un único proveedor.
+Local usa Docker. Staging y production usan Neon. El dominio sigue hablando solo `DATABASE_URL`.

@@ -262,7 +262,7 @@ Users
 Notifications
 ```
 
-PostgreSQL será administrado inicialmente mediante Railway.
+PostgreSQL será administrado en Neon. Railway no hospeda la base.
 
 El frontend no accederá directamente a PostgreSQL.
 
@@ -670,8 +670,8 @@ Las integraciones deberán contemplar:
 | Sistema           | Propósito                 | Estado                    |
 | ----------------- | ------------------------- | ------------------------- |
 | Vercel            | Hosting frontend          | Confirmado                |
-| Railway           | Backend e infraestructura | Confirmado                |
-| PostgreSQL        | Persistencia              | Confirmado                |
+| Railway           | Backend                   | Confirmado                |
+| Neon              | PostgreSQL gestionado     | Confirmado                |
 | Cloudinary        | Imágenes                  | Confirmado                |
 | Payment Provider  | Pagos                     | Pendiente                 |
 | Shipping Provider | Envíos                    | Pendiente                 |
@@ -732,7 +732,7 @@ SISTEMA
 INFRAESTRUCTURA
 ├── Vercel
 ├── Railway
-└── PostgreSQL
+└── Neon (PostgreSQL)
 
 SERVICIOS EXTERNOS
 ├── Cloudinary

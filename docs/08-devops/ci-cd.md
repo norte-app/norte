@@ -7,24 +7,26 @@ Este documento define la estrategia de Continuous Integration y Continuous Deliv
 El pipeline debe garantizar que:
 
 ```text
-Código
- ↓
-Validación
- ↓
-Testing
- ↓
-Build
- ↓
-Review
- ↓
-Staging
- ↓
-QA
- ↓
-Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 sea un proceso reproducible, automatizado y auditable.
+
+El flujo de ramas es canónico en `docs/03-development/git-workflow.md`. Este documento describe **qué** corre el CI.
 
 ---
 
@@ -79,7 +81,8 @@ Vercel
 Base de datos:
 
 ```text
-Managed PostgreSQL
+Neon en staging/production
+PostgreSQL 16 en CI (service container)
 ```
 
 ---
@@ -109,8 +112,9 @@ Las tareas rápidas deben ejecutarse antes que las costosas.
 El CI deberá ejecutarse principalmente en:
 
 ```text
-Pull Request
-Push a develop
+Pull Request hacia staging
+Pull Request hacia main
+Push a staging
 Push a main
 ```
 
@@ -143,6 +147,49 @@ Build
 ```
 
 El PR no podrá fusionarse si falla un check obligatorio.
+
+---
+
+# 6.1 Pipeline implementado
+
+Workflow: `.github/workflows/ci.yml`
+
+Se dispara en:
+
+```text
+pull_request → staging | main
+push         → staging | main
+```
+
+Jobs:
+
+| Job | Qué hace |
+| --- | --- |
+| `branching` | Un PR a `main` solo puede venir de `staging` |
+| `frontend` | Biome, ESLint mínimo, typecheck, build Next.js |
+| `backend` | Ruff, Django check contra Postgres 16, migraciones |
+| `ci` (`CI passed`) | Gate único: todos los jobs anteriores en verde |
+
+Los rulesets de `staging` y `main` exigen el check **CI passed** antes del merge. Un PR en rojo no se fusiona.
+
+Pre-commit local (husky + lint-staged) corre las mismas herramientas sobre los archivos staged.
+
+Frontend:
+
+```text
+Biome            formato + lint + imports + JSON
+ESLint mínimo    JSDoc + promise/param-names
+Prettier         solo clases Tailwind en apps/web
+```
+
+Backend:
+
+```text
+Ruff check + format
+Django check --database default
+makemigrations --check
+migrate sobre Postgres 16 de CI
+```
 
 ---
 
@@ -534,10 +581,10 @@ Esto permite aplicar:
 
 # 27. Deployment a Staging
 
-Cuando `develop` reciba un cambio validado:
+Cuando `staging` reciba un cambio validado:
 
 ```text
-develop
+staging
    ↓
 GitHub Actions
    ↓
@@ -547,10 +594,10 @@ Deploy
    ├── Vercel
    └── Railway
    ↓
-Staging
+Ambiente Staging
 ```
 
-El objetivo es que staging represente el estado integrado de `develop`.
+El objetivo es que el ambiente Staging represente el estado integrado de la rama `staging`.
 
 ---
 
@@ -561,11 +608,11 @@ Vercel deberá desplegar la versión correspondiente a staging.
 Conceptualmente:
 
 ```text
-develop
+staging
    ↓
 Vercel
    ↓
-staging
+ambiente Staging
 ```
 
 Las variables de entorno deberán apuntar a:
@@ -585,7 +632,7 @@ Railway deberá desplegar la imagen Docker correspondiente al commit integrado.
 Conceptualmente:
 
 ```text
-develop
+staging
    ↓
 Docker Build
    ↓
@@ -603,19 +650,13 @@ Production deberá tener un control adicional.
 Flujo:
 
 ```text
-develop
-   ↓
-Staging
-   ↓
-QA
-   ↓
-Release PR
-   ↓
-main
-   ↓
-CI
-   ↓
-Production
+PR staging → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 ---
@@ -1044,8 +1085,8 @@ Posteriormente podrá dividirse por responsabilidad si la complejidad aumenta.
 Responsabilidad:
 
 ```text
-Pull Requests
-develop
+Pull Requests hacia staging y main
+Push a staging y main
 ```
 
 Validaciones:
@@ -1066,7 +1107,7 @@ Docker build validation
 Responsabilidad:
 
 ```text
-develop
+rama staging
 ```
 
 Proceso:
@@ -1236,10 +1277,10 @@ Una release está lista para production cuando:
                          Review
                             │
                             ▼
-                         develop
+                         staging
                             │
                             ▼
-                         Staging
+                   Ambiente Staging
                      ┌──────┴──────┐
                      ▼             ▼
                   Vercel        Railway

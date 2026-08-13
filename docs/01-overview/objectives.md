@@ -359,7 +359,7 @@ La comunicación se realizará mediante APIs HTTP.
 
 ## 5.4. Utilizar PostgreSQL como fuente de persistencia
 
-PostgreSQL será la base de datos principal.
+PostgreSQL 16 es la base de datos principal. Staging y production se hospedan en Neon. Local usa Docker.
 
 El modelo deberá garantizar:
 

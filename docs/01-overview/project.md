@@ -508,11 +508,11 @@ El stack definido actualmente es:
 | Lenguaje frontend | TypeScript            |
 | Backend           | Django                |
 | API               | Django REST Framework |
-| Base de datos     | PostgreSQL            |
+| Base de datos     | PostgreSQL 16 / Neon  |
 | Moneda            | ARS                   |
 | Mercado           | Argentina             |
 
-La infraestructura, hosting, CI/CD y servicios externos serán definidos posteriormente.
+Hosting definido: Vercel (frontend), Railway (Django), Neon (PostgreSQL). CI/CD está definido. Pagos, envíos y correo siguen pendientes.
 
 ---
 
@@ -526,7 +526,8 @@ La infraestructura, hosting, CI/CD y servicios externos serán definidos posteri
 - [x] Modelo: E-commerce.
 - [x] Frontend: Next.js.
 - [x] Backend: Django + DRF.
-- [x] Base de datos: PostgreSQL.
+- [x] Base de datos: PostgreSQL 16.
+- [x] Postgres gestionado: Neon.
 - [x] Monorepo: Turborepo.
 - [x] Package manager: pnpm.
 - [x] Compra como invitado.
@@ -545,9 +546,9 @@ La infraestructura, hosting, CI/CD y servicios externos serán definidos posteri
 - [ ] Proveedor de envíos.
 - [ ] Almacenamiento de imágenes.
 - [ ] Servicio de correo.
-- [ ] Hosting.
-- [ ] Infraestructura de producción.
-- [ ] Estrategia de CI/CD.
+- [x] Hosting: Vercel (web) + Railway (API) + Neon (Postgres).
+- [ ] Infraestructura de producción (cuentas y deploy reales).
+- [x] Estrategia de CI/CD.
 - [ ] Estrategia de autenticación administrativa.
 - [ ] Diseño visual.
 - [ ] Estados definitivos de órdenes.

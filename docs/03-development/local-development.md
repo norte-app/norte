@@ -287,33 +287,33 @@ No eliminar migraciones existentes para resolver problemas locales sin analizar 
 
 ## 10. Calidad y validaciones
 
-Build:
+El pre-commit (Husky + lint-staged) se instala con `pnpm install`. Cada commit formatea y lintea solo los archivos tocados.
 
-```powershell
-pnpm turbo build
+Validación completa:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm --filter web build
 ```
 
-Lint:
+Lint del monorepo:
 
-```powershell
-pnpm turbo lint
+```text
+Biome            frontend (formato, TS, React, a11y, security, imports, JSON)
+ESLint mínimo    JSDoc + promise/param-names
+Ruff             backend
 ```
 
 Typecheck:
 
-```powershell
-pnpm turbo typecheck
-```
-
-Tests:
-
-```powershell
-pnpm turbo test
+```bash
+pnpm --filter web typecheck
 ```
 
 Django check:
 
-```powershell
+```bash
 uv --directory apps/api run python manage.py check
 ```
 

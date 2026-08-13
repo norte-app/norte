@@ -22,7 +22,7 @@ La infraestructura inicial utilizará:
 ```text
 Frontend        → Vercel
 Backend         → Railway
-PostgreSQL      → Proveedor externo / gestionado, pendiente de selección
+PostgreSQL      → Neon
 Cloudinary      → Imágenes
 Payment         → Proveedor pendiente
 Shipping        → Proveedor pendiente
@@ -57,7 +57,7 @@ Production
                                                │
                                                ▼
                                         PostgreSQL
-                                      Managed Provider
+                                           Neon
                                                │
                     ┌──────────────────────────┼─────────────────────────┐
                     │                          │                         │
@@ -145,26 +145,32 @@ Responsabilidades:
 
 ---
 
-# 6. PostgreSQL
+# 6. PostgreSQL — Neon
 
-PostgreSQL no será alojado en Railway.
+La base de datos de NORTE es PostgreSQL 16.
 
-Se utilizará un proveedor PostgreSQL gestionado independiente.
+Staging y Production corren en **Neon**. Development corre en Docker.
 
-El proveedor concreto deberá seleccionarse considerando:
+```text
+Development   → Docker postgres:16-alpine  (localhost:5434)
+Staging       → Neon branch `staging`
+Production    → Neon branch `production` (compute siempre encendido)
+```
 
-- Región.
-- Latencia.
-- Backups.
-- Point-in-time recovery.
-- Alta disponibilidad.
-- Escalabilidad.
-- Costos.
-- Seguridad.
-- Acceso privado.
-- Compatibilidad con Django.
+Railway no hospeda PostgreSQL.
 
-La arquitectura deberá permitir cambiar de proveedor sin modificar el dominio de la aplicación.
+Conexión:
+
+```text
+Django app (Railway)   → DATABASE_URL pooled de Neon
+Migraciones            → DATABASE_URL directa de Neon
+```
+
+El valor nunca va a Git. Cada ambiente tiene su propia URL.
+
+Backups y PITR son los de Neon. Restore se hace desde la consola o CLI de Neon, no con dumps improvisados en el container.
+
+Si algún día se cambia de proveedor, solo cambia `DATABASE_URL`. El dominio no conoce Neon.
 
 ---
 
@@ -266,9 +272,9 @@ Railway
    │
    └── Django Container Staging
 
-PostgreSQL Provider
+Neon
    │
-   └── PostgreSQL Staging
+   └── branch staging
 ```
 
 Staging deberá tener recursos y credenciales independientes de producción.
@@ -290,9 +296,9 @@ Railway
    │
    └── Django Container Production
 
-PostgreSQL Provider
+Neon
    │
-   └── PostgreSQL Production
+   └── branch production
 ```
 
 Los recursos de producción deberán estar completamente separados de staging.
@@ -451,23 +457,19 @@ Django Container
 
 ---
 
-# 20. PostgreSQL — proveedor externo
+# 20. PostgreSQL — Neon
 
-La aplicación se conectará mediante:
+Django se conecta solo con:
 
 ```text
 DATABASE_URL
 ```
 
-Ejemplo conceptual:
-
-```text
-postgresql://user:password@host:5432/database
-```
+Staging y Production usan las connection strings de Neon (pooled en runtime, directa en migrate).
 
 El valor real nunca deberá almacenarse en Git.
 
-El proveedor deberá proporcionar mecanismos de:
+Neon cubre:
 
 - Backup.
 - Restore.
@@ -617,21 +619,13 @@ Responsabilidades:
 # 27. Flujo de integración
 
 ```text
-Developer
-   ↓
-Feature Branch
-   ↓
-Pull Request
-   ↓
-GitHub Actions
-   ↓
-Tests
-   ↓
-Review
-   ↓
-develop
-   ↓
-Staging
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
 ```
 
 ---
@@ -639,21 +633,17 @@ Staging
 # 28. Flujo de producción
 
 ```text
-develop
-   ↓
-Staging
-   ↓
-QA
-   ↓
-Release PR
-   ↓
-main
-   ↓
+PR staging → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
 GitHub Actions
-   ↓
-Vercel + Railway
-   ↓
-Production
+        ↓
+  Vercel + Railway
+        ↓
+       prod
 ```
 
 ---
@@ -950,15 +940,21 @@ La elección de Terraform u otra herramienta IaC podrá evaluarse posteriormente
 Relación oficial:
 
 ```text
-feature/*
-     ↓
-develop
-     ↓
-Staging
-     ↓
-main
-     ↓
-Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 No existe una relación directa:
@@ -966,10 +962,10 @@ No existe una relación directa:
 ```text
 feature/*
      ↓
-Production
+main / prod
 ```
 
-excepto mediante un hotfix controlado.
+Un hotfix tampoco salta `staging`. Ver `docs/03-development/git-workflow.md`.
 
 ---
 
@@ -979,7 +975,7 @@ excepto mediante un hotfix controlado.
 | -------------- | -------------- | ---------------- | ------------------- |
 | Next.js        | Local          | Vercel           | Vercel              |
 | Django         | Local / Docker | Railway          | Railway             |
-| PostgreSQL     | Docker local   | Managed Provider | Managed Provider    |
+| PostgreSQL     | Docker local   | Neon branch      | Neon production     |
 | Cloudinary     | Dev/Sandbox    | Staging config   | Production config   |
 | Payments       | Sandbox        | Sandbox/Test     | Production          |
 | Shipping       | Mock/Sandbox   | Sandbox          | Production          |
@@ -1034,7 +1030,6 @@ No se implementará infraestructura compleja antes de que exista una necesidad r
 Quedan pendientes:
 
 ```text
-PostgreSQL Provider
 Payment Provider
 Shipping Provider
 Email Provider
@@ -1044,7 +1039,9 @@ Alerting provider
 IaC tooling
 ```
 
-Estas decisiones deberán documentarse cuando se definan.
+PostgreSQL ya está definido: Neon.
+
+Estas decisiones restantes deberán documentarse cuando se definan.
 
 ---
 
@@ -1059,7 +1056,7 @@ Vercel
 +
 Railway
 +
-Managed PostgreSQL
+Neon (PostgreSQL)
 +
 Docker
 +

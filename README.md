@@ -64,7 +64,7 @@ La aplicación utiliza una arquitectura desacoplada entre frontend y backend.
 | Frontend               | Next.js                 |
 | Backend                | Django                  |
 | API                    | Django REST Framework   |
-| Database               | PostgreSQL 16           |
+| Database               | PostgreSQL 16 / Neon    |
 | JavaScript runtime     | Node.js                 |
 | Package manager        | pnpm                    |
 | Monorepo               | pnpm Workspaces         |
@@ -371,24 +371,31 @@ El objetivo es mantener el repositorio en un estado reproducible y verificable.
 
 ## 🌳 Flujo de Git
 
-Las ramas principales son:
+Flujo oficial (`docs/03-development/git-workflow.md`):
 
 ```text
-main
-  │
-  └── develop
-        │
-        ├── feature/*
-        ├── fix/*
-        ├── refactor/*
-        └── chore/*
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 ### Desarrollo de una funcionalidad
 
 ```bash
-git switch develop
-git pull
+git switch staging
+git pull origin staging
 
 git switch -c feature/nombre-funcionalidad
 ```
@@ -401,7 +408,7 @@ git commit -m "feat: descripcion"
 git push -u origin feature/nombre-funcionalidad
 ```
 
-Los cambios deben integrarse mediante Pull Request.
+Abrir un Pull Request hacia `staging`. Un PR hacia `main` solo puede venir de `staging`.
 
 ---
 
@@ -563,13 +570,13 @@ Cada etapa debe mantener el sistema funcional y desplegable.
 
 Antes de comenzar una nueva tarea:
 
-1. Actualizar `develop`.
-2. Crear una rama de trabajo.
+1. Actualizar `staging`.
+2. Crear una rama de trabajo (`feature/*` o `fix/*`).
 3. Implementar la funcionalidad.
 4. Ejecutar las validaciones.
-5. Crear un Pull Request.
-6. Resolver las revisiones.
-7. Integrar únicamente después de la aprobación correspondiente.
+5. Abrir un Pull Request hacia `staging`.
+6. Resolver las revisiones y esperar CI en verde.
+7. La promoción a producción es un PR de `staging` hacia `main`.
 
 Consultar:
 
