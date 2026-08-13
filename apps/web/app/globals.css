@@ -1,34 +1,105 @@
 @import "tailwindcss";
 
 /*
-  Paleta oficial NORTE — docs/README y README del repo.
-  Diseño con actitud.
+  Paleta oficial NORTE — guía petrol.
+  Inter (cuerpo) y Barlow Condensed (títulos / wordmark).
 */
 :root {
-  --ink: #1c1b19;
-  --bg: #f3efe7;
-  --mustard: #c77d2e;
-  --forest: #33402f;
-  --stone: #d8d2c4;
+  --brand: #1e4e5f;
+  --secondary: #5b7c99;
+  --ink: #171717;
+  --warning: #b5651d;
+  --surface: #ededea;
+  --surface-raised: #fcfcfb;
+  --surface-muted: #d9e0e6;
+  --surface-tint: #eef4f8;
+  --mute: #8a8f96;
 
-  --background: var(--bg);
+  --background: var(--surface-raised);
   --foreground: var(--ink);
+  --site-max: 90rem;
 }
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-secondary: var(--secondary);
   --color-ink: var(--ink);
-  --color-bg: var(--bg);
-  --color-mustard: var(--mustard);
-  --color-forest: var(--forest);
-  --color-stone: var(--stone);
+  --color-warning: var(--warning);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-tint: var(--surface-tint);
+  --color-mute: var(--mute);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-barlow-condensed);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--bg);
+  background: var(--surface-raised);
   color: var(--ink);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+button,
+a,
+input,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.media-ph {
+  background: repeating-linear-gradient(
+    135deg,
+    #f1f1ee,
+    #f1f1ee 10px,
+    #e6e6e1 10px,
+    #e6e6e1 20px
+  );
+}
+
+.media-ph-hero {
+  background: repeating-linear-gradient(
+    135deg,
+    #eef4f8,
+    #eef4f8 12px,
+    #e3ecf1 12px,
+    #e3ecf1 24px
+  );
+}
+
+.media-ph-editorial {
+  background: repeating-linear-gradient(
+    135deg,
+    #dfe8ee,
+    #dfe8ee 10px,
+    #d3dfe7 10px,
+    #d3dfe7 20px
+  );
 }
