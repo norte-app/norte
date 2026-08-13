@@ -50,7 +50,7 @@ No se recomienda esperar a acumular múltiples funcionalidades no relacionadas.
 Todo cambio que llegue a:
 
 ```text
-develop
+staging
 main
 ```
 
@@ -59,11 +59,13 @@ debe pasar por Pull Request.
 Está prohibido:
 
 ```text
-git push origin develop
+git push origin staging
 git push origin main
 ```
 
 directamente.
+
+El flujo oficial está en `docs/03-development/git-workflow.md`.
 
 ---
 
@@ -93,39 +95,29 @@ y parten de `main`.
 
 # 5. Destino del Pull Request
 
-Flujo normal:
+Flujo oficial:
 
 ```text
-feature/*
-    ↓
-develop
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
-Promoción:
+Un PR hacia `main` solo puede venir de `staging`.
 
-```text
-develop
-    ↓
-main
-```
-
-Hotfix:
-
-```text
-hotfix/*
-    ↓
-main
-```
-
-Después de un hotfix:
-
-```text
-main
-    ↓
-develop
-```
-
-para mantener sincronizados los cambios.
+Un hotfix usa el mismo camino. No hay merge directo de `hotfix/*` a `main`.
 
 ---
 
@@ -922,17 +914,17 @@ Targeted validation
 
 # 37. Staging
 
-Una vez integrado en `develop`:
+Una vez integrado en `staging`:
 
 ```text
-develop
+staging
    ↓
-Staging
+Ambiente Staging
    ↓
 QA
 ```
 
-Los problemas encontrados en staging deberán generar un nuevo cambio mediante el flujo normal.
+Los problemas encontrados en staging deberán generar un nuevo cambio mediante el flujo normal (`fix/*` → PR a `staging`).
 
 No se deberán corregir directamente sobre el servidor de staging.
 
@@ -943,12 +935,10 @@ No se deberán corregir directamente sobre el servidor de staging.
 La promoción:
 
 ```text
-develop
-   ↓
-main
+PR staging → main → CI passed → merged → prod
 ```
 
-deberá realizarse mediante Pull Request.
+deberá realizarse mediante Pull Request. Solo `staging` puede abrir PR a `main`.
 
 El PR de release deberá indicar:
 
@@ -966,28 +956,10 @@ QA status
 
 # 39. Hotfix PR
 
-Los hotfixes deberán:
+Los hotfixes siguen el flujo oficial. No saltan a `main`:
 
 ```text
-main
- ↓
-hotfix/*
- ↓
-PR
- ↓
-CI
- ↓
-Review
- ↓
-main
-```
-
-Después:
-
-```text
-hotfix
- ↓
-develop
+hotfix/* → PR staging → CI passed → merged → PR main → CI passed → merged → prod
 ```
 
 El PR debe indicar:
@@ -1114,9 +1086,9 @@ para ramas de trabajo.
 El autor deberá comprobar cuando corresponda:
 
 ```text
-develop
+staging
    ↓
-Staging
+Ambiente Staging
    ↓
 Deployment
    ↓
@@ -1147,59 +1119,21 @@ Evitar:
 # 47. Flujo estándar
 
 ```text
-                  ISSUE
-                    │
-                    ▼
-                Branch
-                    │
-                    ▼
-                Develop
-                    │
-                    ▼
-                 Coding
-                    │
-                    ▼
-                  Tests
-                    │
-                    ▼
-                  Push
-                    │
-                    ▼
-             Pull Request
-                    │
-                    ▼
-                    CI
-                    │
-              ┌─────┴─────┐
-              │           │
-            FAIL         PASS
-              │           │
-              ▼           ▼
-             Fix       Code Review
-                            │
-                            ▼
-                       Approval(s)
-                            │
-                            ▼
-                          Merge
-                            │
-                            ▼
-                         develop
-                            │
-                            ▼
-                         Staging
-                            │
-                            ▼
-                           QA
-                            │
-                            ▼
-                        main PR
-                            │
-                            ▼
-                          main
-                            │
-                            ▼
-                       Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 ---

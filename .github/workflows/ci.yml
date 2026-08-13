@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - main
+  push:
+    branches:
+      - staging
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  branching:
+    name: Branching rules
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce promotion flow
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          set -eu
+          echo "PR ${HEAD} → ${BASE}"
+          echo "Flujo: feature/fix → PR staging → CI → merge → PR main → CI → merge → prod"
+
+          if [ "${BASE}" = "main" ] && [ "${HEAD}" != "staging" ]; then
+            echo "ERROR: Un PR hacia main SOLO puede provenir de staging."
+            exit 1
+          fi
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Biome
+        run: pnpm exec biome ci .
+
+      - name: ESLint (edge cases)
+        run: pnpm exec eslint apps/web
+
+      - name: Typecheck
+        run: pnpm --filter web typecheck
+
+      - name: Build
+        run: pnpm --filter web build
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: norte
+          POSTGRES_USER: norte
+          POSTGRES_PASSWORD: norte_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U norte -d norte"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_SECRET_KEY: ci-only-not-a-production-secret
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgresql://norte:norte_ci@localhost:5432/norte
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          working-directory: apps/api
+
+      - name: Install Python dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Django check
+        run: uv run python manage.py check --database default
+
+      - name: Migration consistency
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: Apply migrations
+        run: uv run python manage.py migrate --noinput
+
+  ci:
+    name: CI passed
+    if: always()
+    needs:
+      - branching
+      - frontend
+      - backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require green checks
+        run: |
+          set -eu
+          branching="${{ needs.branching.result }}"
+          frontend="${{ needs.frontend.result }}"
+          backend="${{ needs.backend.result }}"
+
+          echo "branching=${branching}"
+          echo "frontend=${frontend}"
+          echo "backend=${backend}"
+
+          test "${frontend}" = "success"
+          test "${backend}" = "success"
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            test "${branching}" = "success"
+          fi

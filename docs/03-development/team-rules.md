@@ -198,27 +198,35 @@ IT Support no deberá modificar código ni infraestructura de producción direct
 
 El repositorio deberá trabajar con ramas.
 
-Estructura base:
+Estructura base y flujo oficial: `docs/03-development/git-workflow.md`.
 
 ```text
-main
-develop
-feature/*
-fix/*
-refactor/*
-chore/*
-docs/*
-test/*
-ci/*
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
+
+No existe la rama `develop`. `staging` integra. `main` es producción.
 
 ## Regla principal
 
 Está prohibido realizar push directo a:
 
 ```text
+staging
 main
-develop
 ```
 
 Todo cambio deberá pasar por Pull Request.
@@ -227,7 +235,7 @@ Todo cambio deberá pasar por Pull Request.
 
 # 12. Protección de ramas
 
-Las ramas `main` y `develop` deberán estar protegidas.
+Las ramas `staging` y `main` deberán estar protegidas.
 
 Se recomienda configurar:
 
@@ -244,7 +252,7 @@ Se recomienda configurar:
 
 # 13. Code Review
 
-Todo cambio que llegue a `develop` o `main` deberá pasar por Code Review.
+Todo cambio que llegue a `staging` o `main` deberá pasar por Code Review.
 
 Flujo:
 
@@ -696,9 +704,9 @@ La Definition of Done detallada podrá establecerse en un documento específico.
 
 # 35. Staging
 
-`develop` será el branch candidato para staging.
+`staging` es la rama de integración y el origen del ambiente Staging.
 
-Los cambios integrados en `develop` deberán poder desplegarse en staging mediante el pipeline correspondiente.
+Los cambios integrados en `staging` deberán poder desplegarse en el ambiente Staging mediante el pipeline correspondiente.
 
 Staging deberá utilizar configuración independiente de producción.
 
@@ -731,25 +739,13 @@ Los problemas críticos de producción podrán utilizar una rama:
 hotfix/*
 ```
 
-Flujo:
+Flujo: el mismo camino oficial. Un hotfix no salta a `main`.
 
 ```text
-main
- ↓
-hotfix/*
- ↓
-PR
- ↓
-CI
- ↓
-Review
- ↓
-main
- ↓
-Production
+hotfix/* → PR staging → CI passed → merged → PR main → CI passed → merged → prod
 ```
 
-El cambio deberá sincronizarse posteriormente con `develop` para evitar divergencias.
+Detalle en `docs/03-development/git-workflow.md`.
 
 ---
 
@@ -862,7 +858,7 @@ Todo proceso repetitivo que pueda automatizarse de forma razonable deberá evalu
 No está permitido:
 
 - Hacer push directo a `main`.
-- Hacer push directo a `develop`.
+- Hacer push directo a `staging`.
 - Fusionar PRs con CI fallando.
 - Aprobar el propio PR.
 - Commitear secretos.
@@ -877,47 +873,21 @@ No está permitido:
 # 44. Resumen del flujo estándar
 
 ```text
-                  Developer
-                      │
-                      ▼
-                feature/*
-                      │
-                      ▼
-                 Implement
-                      │
-                      ▼
-                  Tests
-                      │
-                      ▼
-                Pull Request
-                      │
-                      ▼
-                     CI
-                      │
-                 ┌────┴────┐
-                 │         │
-               FAIL       PASS
-                 │         │
-                 ▼         ▼
-               Fix     Code Review
-                           │
-                           ▼
-                       Approval
-                           │
-                           ▼
-                        develop
-                           │
-                           ▼
-                        Staging
-                           │
-                           ▼
-                      Validation
-                           │
-                           ▼
-                         main
-                           │
-                           ▼
-                      Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 ---

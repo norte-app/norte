@@ -92,20 +92,17 @@ El backup deberá ser independiente del filesystem del container Django.
 
 # 6. Production Database
 
-Production deberá contar con backups administrados por el proveedor de PostgreSQL o una estrategia externa equivalente.
+Production usa los backups y el PITR de Neon.
 
-Se deberá confirmar:
+Política inicial:
 
 ```text
-Backup frequency
-Retention
-Point-in-time recovery
-Encryption
-Restore procedure
-Geographic redundancy
+Proveedor     Neon
+PITR          habilitado
+Restore       consola / CLI de Neon
+Staging       branch propio, nunca restore de prod con datos reales
+Development   sin backup formal (Docker local + migraciones)
 ```
-
-antes de considerar la estrategia definitiva.
 
 ---
 
@@ -144,7 +141,7 @@ WAL / Point-in-time recovery
 Logical backup
 ```
 
-La combinación concreta dependerá del proveedor PostgreSQL seleccionado.
+Production y staging usan el PITR de Neon. Development no requiere backup formal.
 
 ---
 
@@ -226,18 +223,13 @@ Estos valores son objetivos operativos, no garantías del proveedor.
 
 # 14. Backup Frequency
 
-La frecuencia definitiva dependerá del servicio PostgreSQL contratado.
+Neon cubre backups automáticos y PITR en staging y production.
 
-Como mínimo se deberá buscar:
+Como mínimo:
 
 ```text
 Automated daily backup
-```
-
-Para Production se recomienda además:
-
-```text
-Point-in-time recovery
+Point-in-time recovery en Production
 ```
 
 si está disponible y es económicamente razonable.
@@ -366,7 +358,7 @@ Ejemplo conceptual:
 psql "$DATABASE_URL" < backup.sql
 ```
 
-El procedimiento definitivo dependerá del proveedor y configuración de PostgreSQL.
+El restore de staging/production se hace con Neon (PITR o restore a un branch aislado). No restaurar dumps a ciegas sobre production.
 
 ---
 

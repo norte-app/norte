@@ -30,25 +30,31 @@ Vercel          Railway
 Next.js         Django/Docker
                    │
                    ▼
-             Managed PostgreSQL
+             Neon PostgreSQL
 ```
 
 ---
 
 # 3. Ambientes
 
-Los deployments siguen:
+Los deployments siguen el flujo oficial (`docs/03-development/git-workflow.md`):
 
 ```text
-develop
-   ↓
-Staging
-   ↓
-QA
-   ↓
-main
-   ↓
-Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 Un deployment normal no debe saltarse Staging.
@@ -57,12 +63,12 @@ Un deployment normal no debe saltarse Staging.
 
 # 4. Deployment de Staging
 
-El deployment de Staging se activa cuando `develop` recibe cambios validados.
+El deployment de Staging se activa cuando `staging` recibe cambios validados.
 
 Flujo:
 
 ```text
-develop
+staging
    ↓
 GitHub Actions
    ↓
@@ -88,19 +94,15 @@ Staging Ready
 Production requiere promoción explícita:
 
 ```text
-develop
-   ↓
-Staging
-   ↓
-QA
-   ↓
-Release PR
-   ↓
-main
-   ↓
+PR staging → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
 GitHub Actions
-   ↓
-Production
+        ↓
+       prod
 ```
 
 El deployment no debe depender de comandos manuales ejecutados desde la máquina de un desarrollador.
@@ -548,30 +550,16 @@ Para incidentes críticos:
 ```text
 Production incident
        ↓
-main
+hotfix/* desde staging
        ↓
-hotfix/*
+PR → staging → CI passed → merged
        ↓
-Fix
+PR → main → CI passed → merged
        ↓
-Tests
-       ↓
-PR
-       ↓
-Review
-       ↓
-Production
+prod
 ```
 
-Después:
-
-```text
-main
- ↓
-develop
-```
-
-El cambio deberá sincronizarse para evitar regresiones futuras.
+Un hotfix no salta `staging`. Detalle en `docs/03-development/git-workflow.md`.
 
 ---
 

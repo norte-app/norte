@@ -1,66 +1,52 @@
 # ============================================================
-
 # NORTE — CODEOWNERS
-
 # ============================================================
+# Teams: @norte-app/devops @norte-app/frontend @norte-app/backend
+# Last matching pattern wins.
 
 # ------------------------------------------------------------
-
 # Default
-
 # ------------------------------------------------------------
 
-# TODO: Replace @norte/devops with the real GitHub team/user.
-
-\*@norte/devops
+* @norte-app/devops
 
 # ------------------------------------------------------------
-
 # Frontend
-
 # ------------------------------------------------------------
 
-/apps/web/ @norte/frontend
+/apps/web/ @norte-app/frontend
 
 # ------------------------------------------------------------
-
 # Backend
-
 # ------------------------------------------------------------
 
-/apps/api/ @norte/backend
+/apps/api/ @norte-app/backend
 
 # ------------------------------------------------------------
-
 # Shared packages
-
 # ------------------------------------------------------------
 
-/packages/ @norte/frontend @norte/backend
+/packages/ @norte-app/frontend @norte-app/backend
 
 # ------------------------------------------------------------
-
 # Infrastructure / DevOps
-
 # ------------------------------------------------------------
 
-/infra/ @norte/devops
-/.github/ @norte/devops
+/infra/ @norte-app/devops
+/.github/ @norte-app/devops
 
 # ------------------------------------------------------------
-
 # Documentation
-
 # ------------------------------------------------------------
 
-/docs/ @norte/devops
+/docs/ @norte-app/devops
 
 # ------------------------------------------------------------
-
 # Monorepo configuration
-
 # ------------------------------------------------------------
 
-/turbo.json @norte/devops
-/pnpm-workspace.yaml @norte/devops
-/package.json @norte/devops
+/turbo.json @norte-app/devops
+/pnpm-workspace.yaml @norte-app/devops
+/package.json @norte-app/devops
+/biome.json @norte-app/devops
+/eslint.config.mjs @norte-app/devops

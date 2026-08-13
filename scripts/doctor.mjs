@@ -224,6 +224,14 @@ checkFile("API manage.py", "apps/api/manage.py");
 
 checkFile("Docker Compose", "infra/docker/development/compose.yml");
 
+checkFile("Biome", "biome.json");
+
+checkFile("ESLint", "eslint.config.mjs");
+
+checkFile("Pre-commit", ".husky/pre-commit");
+
+checkFile("CI workflow", ".github/workflows/ci.yml");
+
 console.log("");
 console.log("Variables de entorno");
 console.log("------------------------------------------");

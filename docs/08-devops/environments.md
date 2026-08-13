@@ -202,10 +202,10 @@ Production Assets
 
 Staging es el ambiente de integración y validación antes de producción.
 
-Representa:
+Representa la rama:
 
 ```text
-develop
+staging
 ```
 
 en un entorno desplegado.
@@ -232,7 +232,7 @@ Release Validation
        Next.js            Django + Docker
                                 │
                                 ▼
-                         PostgreSQL Staging
+                         Neon (branch staging)
 ```
 
 ---
@@ -242,7 +242,7 @@ Release Validation
 Staging tendrá una base independiente:
 
 ```text
-PostgreSQL Staging
+Neon branch staging
 ```
 
 Nunca:
@@ -354,22 +354,20 @@ Production asset library
 La rama principal de staging será:
 
 ```text
-develop
+staging
 ```
 
 Flujo:
 
 ```text
-feature/*
-   ↓
-Pull Request
-   ↓
-CI
-   ↓
-Review
-   ↓
-develop
-   ↓
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
 Staging deployment
 ```
 
@@ -424,7 +422,7 @@ Todos los cambios deben estar controlados.
           Next.js           Django + Docker
                                   │
                                   ▼
-                          PostgreSQL Production
+                          Neon (branch production)
 ```
 
 Servicios externos:
@@ -443,7 +441,7 @@ Email Provider Production
 Production utilizará una base independiente.
 
 ```text
-PostgreSQL Production
+Neon branch production
 ```
 
 Debe contar con:
@@ -620,7 +618,7 @@ EMAIL_API_SECRET
 | ------------- | --------------- | ------------ | ---------- |
 | Next.js       | Local           | Vercel       | Vercel     |
 | Django        | Local/Docker    | Railway      | Railway    |
-| PostgreSQL    | Docker          | Managed      | Managed    |
+| PostgreSQL    | Docker          | Neon staging | Neon prod  |
 | Payments      | Sandbox         | Sandbox      | Real       |
 | Shipping      | Mock/Sandbox    | Sandbox      | Real       |
 | Email         | Test            | Test/Staging | Real       |
@@ -753,26 +751,24 @@ Los dominios reales serán definidos posteriormente.
 
 # 40. Promotion Flow
 
-La promoción oficial será:
+La promoción oficial será (`docs/03-development/git-workflow.md`):
 
 ```text
-Development
-     ↓
-feature/*
-     ↓
-Pull Request
-     ↓
-develop
-     ↓
-Staging
-     ↓
-QA
-     ↓
-Release PR
-     ↓
-main
-     ↓
-Production
+feature/* | fix/*
+        ↓
+   PR → staging
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+    PR → main
+        ↓
+     CI passed
+        ↓
+      merged
+        ↓
+       prod
 ```
 
 ---
@@ -803,26 +799,10 @@ sin pasar por CI/CD.
 
 # 42. Production Hotfix
 
-Los incidentes críticos podrán utilizar:
+Los incidentes críticos usan el mismo flujo. Un hotfix no salta a `main`:
 
 ```text
-main
- ↓
-hotfix/*
- ↓
-CI
- ↓
-Review
- ↓
-Production
-```
-
-Después:
-
-```text
-hotfix
- ↓
-develop
+hotfix/* → PR staging → CI passed → merged → PR main → CI passed → merged → prod
 ```
 
 ---

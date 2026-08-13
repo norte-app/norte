@@ -477,7 +477,7 @@ El backend será responsable de:
 
 # 17. Base de datos
 
-PostgreSQL será la base de datos principal.
+PostgreSQL 16 será la base de datos principal. Staging y production usan Neon.
 
 El MVP deberá contemplar persistencia para los principales dominios:
 

@@ -637,6 +637,14 @@ No todas las operaciones requieren una capa de servicios.
 
 Sistema de gestión de base de datos relacional utilizado por NORTE.
 
+Versión de desarrollo: PostgreSQL 16 (Docker).
+
+## Neon
+
+Proveedor de PostgreSQL gestionado de NORTE para staging y production.
+
+No se usa el Postgres de Railway. Local sigue en Docker.
+
 ## Entity / Entidad
 
 Objeto conceptual persistido en la base de datos.
