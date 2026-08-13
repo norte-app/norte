@@ -32,6 +32,8 @@ jobs:
             esac
           }
 
+          # GitHub GET uses /git/ref/; DELETE uses /git/refs/.
+          # Slashes in branch names must be percent-encoded.
           delete_branch() {
             branch="$1"
 
@@ -40,34 +42,50 @@ jobs:
               return 0
             fi
 
-            if gh api "repos/${REPO}/git/ref/heads/${branch}" >/dev/null 2>&1; then
-              gh api --method DELETE "repos/${REPO}/git/ref/heads/${branch}"
+            encoded="$(jq -nr --arg b "${branch}" '$b | @uri')"
+            path="repos/${REPO}/git/refs/heads/${encoded}"
+
+            if output="$(gh api --method DELETE "${path}" 2>&1)"; then
               echo "Deleted ${branch}"
-            else
-              echo "Already gone: ${branch}"
+              return 0
             fi
+
+            if printf '%s' "${output}" | grep -Eq 'HTTP 404|"status": "404"|Not Found \(HTTP 404\)'; then
+              echo "Already gone: ${branch}"
+              return 0
+            fi
+
+            echo "Failed to delete ${branch}:" >&2
+            echo "${output}" >&2
+            return 1
           }
 
+          failed=0
+
           if [ "${JUST_MERGED_REPO:-}" = "${REPO}" ]; then
-            delete_branch "${JUST_MERGED:-}"
+            delete_branch "${JUST_MERGED:-}" || failed=1
           fi
 
-          gh pr list \
-            --repo "${REPO}" \
-            --base staging \
-            --state merged \
-            --limit 200 \
-            --json headRefName,headRepository \
-            | jq -r --arg repo "${REPO}" '
-                .[]
-                | select(
-                    .headRepository == null
-                    or .headRepository.nameWithOwner == null
-                    or .headRepository.nameWithOwner == $repo
-                  )
-                | .headRefName
-              ' \
-            | sort -u \
-            | while IFS= read -r branch; do
-                delete_branch "${branch}"
-              done
+          while IFS= read -r branch; do
+            delete_branch "${branch}" || failed=1
+          done < <(
+            gh pr list \
+              --repo "${REPO}" \
+              --base staging \
+              --state merged \
+              --limit 200 \
+              --json headRefName,headRepository \
+              | jq -r --arg repo "${REPO}" '
+                  .[]
+                  | select(
+                      .headRepository == null
+                      or .headRepository.nameWithOwner == null
+                      or .headRepository.nameWithOwner == $repo
+                    )
+                  | .headRefName
+                  | select(. != null and . != "")
+                ' \
+              | sort -u
+          )
+
+          exit "${failed}"
